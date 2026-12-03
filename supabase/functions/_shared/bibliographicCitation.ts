@@ -50,15 +50,17 @@ export const repairPdfDiacritics = (text: string): string =>
   text
     .replace(/https?:\/\/doi\.org\s*\/\s*/gi, 'https://doi.org/')
     .replace(/doi:\s*\n\s*/gi, 'doi: ')
-    .replace(/\s*[\u00B4\u0301´]([nsczoaelNSCZOAEL])/g, (_, letter: string) => ACUTE[letter] ?? letter)
-    .replace(/\s*[\u02DB\u0328]([aeAE])/g, (_, letter: string) => OGONEK[letter] ?? letter)
-    .replace(/\s*[\u02D9\u0307]([zZ])/g, (_, letter: string) => (letter === 'z' ? 'ż' : 'Ż'))
+    // `(?<!\s)` starts each attempt only at the head of a whitespace run; without it a
+    // long run with no accent after it is rescanned from every position (quadratic).
+    .replace(/(?<!\s)\s*[\u00B4\u0301´]([nsczoaelNSCZOAEL])/g, (_, letter: string) => ACUTE[letter] ?? letter)
+    .replace(/(?<!\s)\s*[\u02DB\u0328]([aeAE])/g, (_, letter: string) => OGONEK[letter] ?? letter)
+    .replace(/(?<!\s)\s*[\u02D9\u0307]([zZ])/g, (_, letter: string) => (letter === 'z' ? 'ż' : 'Ż'))
     .normalize('NFC')
 
 export const extractDoi = (text: string): string | null => {
   const match = repairPdfDiacritics(text).match(DOI_RE)
   if (!match) return null
-  return match[1].replace(/[.,);]+$/g, '')
+  return match[1].replace(/(?<![.,);])[.,);]+$/g, '')
 }
 
 export const extractPmid = (text: string): string | null => {
