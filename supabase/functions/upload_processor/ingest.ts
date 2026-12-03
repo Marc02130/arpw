@@ -96,26 +96,70 @@ export const userOwnsStorageKey = (userId: string, key: string): boolean => {
   return object.startsWith(`${user}/`) && object.length > user.length + 1
 }
 
+/**
+ * Same result as `xml.replace(/<[^>]+>/g, '')`. Upload XML is untrusted, and that
+ * regex rescans to the end of the input from every `<` that has no `>` after it.
+ */
+const stripXmlTags = (xml: string): string => {
+  let out = ''
+  let kept = 0
+  let open = xml.indexOf('<')
+  while (open !== -1) {
+    const close = xml.indexOf('>', open + 1)
+    if (close === -1) break
+    if (close === open + 1) {
+      open = xml.indexOf('<', close)
+      continue
+    }
+    out += xml.slice(kept, open)
+    kept = close + 1
+    open = xml.indexOf('<', kept)
+  }
+  return out + xml.slice(kept)
+}
+
 export const textFromDocxXml = (xml: string): string =>
-  xml
-    .replace(/<w:tab\/>/g, '\t')
-    .replace(/<w:br\/>/g, '\n')
-    .replace(/<\/w:p>/g, '\n')
-    .replace(/<[^>]+>/g, '')
+  stripXmlTags(
+    xml
+      .replace(/<w:tab\/>/g, '\t')
+      .replace(/<w:br\/>/g, '\n')
+      .replace(/<\/w:p>/g, '\n')
+  )
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 
 const paragraphIsHeading = (xml: string): boolean =>
-  /<w:pStyle\b[^>]*w:val="[^"]*Heading/i.test(xml) || /<w:outlineLvl\b/i.test(xml)
+  /<w:pStyle\b[^<>]*w:val="[^"]*Heading/i.test(xml) || /<w:outlineLvl\b/i.test(xml)
+
+/**
+ * The paragraphs a lazy `/<w:p\b[\s\S]*?<\/w:p>/gi` match returns, found in one
+ * left-to-right pass. Once a start tag has no closing tag after it, no later start
+ * can close either, so the scan stops instead of retrying from every start tag.
+ */
+const docxParagraphs = (xml: string): string[] => {
+  const start = /<w:p\b/gi
+  const end = /<\/w:p>/gi
+  const paragraphs: string[] = []
+  for (;;) {
+    const open = start.exec(xml)
+    if (!open) break
+    end.lastIndex = start.lastIndex
+    const close = end.exec(xml)
+    if (!close) break
+    paragraphs.push(xml.slice(open.index, end.lastIndex))
+    start.lastIndex = end.lastIndex
+  }
+  return paragraphs
+}
 
 export const linesFromDocxXml = (xml: string): SourceLine[] => {
-  const paragraphs = xml.match(/<w:p\b[\s\S]*?<\/w:p>/gi) ?? []
+  const paragraphs = docxParagraphs(xml)
   const lines: SourceLine[] = []
   for (const paragraph of paragraphs) {
     const text = textFromDocxXml(paragraph).replace(/\n+/g, ' ').trim()
