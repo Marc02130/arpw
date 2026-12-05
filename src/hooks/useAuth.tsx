@@ -334,11 +334,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       try {
         setState((prev) => ({ ...prev, error: null }))
 
-        const payload: { full_name?: string | null; email?: string; updated_at: string } = {
+        const payload: { full_name?: string | null; updated_at: string } = {
           updated_at: new Date().toISOString(),
         }
         if (updates.full_name !== undefined) payload.full_name = updates.full_name
-        if (updates.email !== undefined) payload.email = updates.email
 
         const { error } = await supabase
           .from('user_profile')
