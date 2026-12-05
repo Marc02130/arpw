@@ -9,6 +9,7 @@ import {
   labelIngestChunks,
   linesFromDocxXml,
   linesFromText,
+  MAX_INGEST_CHUNKS,
   pagesFromExtractText,
   passageEmbedText,
   storageTarget,
@@ -191,6 +192,12 @@ serve(async (req: Request) => {
     const chunks = labelIngestChunks(chunkLines(lines))
     if (chunks.length === 0) {
       throw new Error('No usable text after dropping captions and boilerplate')
+    }
+    if (chunks.length > MAX_INGEST_CHUNKS) {
+      return json(
+        { success: false, error: `File yields ${chunks.length} passages; the limit is ${MAX_INGEST_CHUNKS}` },
+        400
+      )
     }
 
     await storeDocumentMetadata(
