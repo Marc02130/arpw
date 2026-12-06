@@ -2,6 +2,9 @@ import { classifyChunk, isJunkChunk, type ChunkRole } from '../_shared/chunkRole
 
 export const INGEST_EXTENSIONS = ['pdf', 'docx', 'txt'] as const
 export const MAX_INGEST_BYTES = 10 * 1024 * 1024
+export const MAX_INGEST_CHARS = MAX_INGEST_BYTES
+/** Lines (or DOCX paragraphs) per document; each becomes an object held until chunking ends. */
+export const MAX_INGEST_LINES = 50_000
 export const EMBEDDING_DIMS = 384
 export const CHUNK_SIZE = 1000
 export const CHUNK_OVERLAP = 200
@@ -152,6 +155,9 @@ const docxParagraphs = (xml: string): string[] => {
     end.lastIndex = start.lastIndex
     const close = end.exec(xml)
     if (!close) break
+    if (paragraphs.length >= MAX_INGEST_LINES) {
+      throw new Error(`Document has too many paragraphs (line limit ${MAX_INGEST_LINES})`)
+    }
     paragraphs.push(xml.slice(open.index, end.lastIndex))
     start.lastIndex = end.lastIndex
   }
@@ -247,11 +253,43 @@ export const parseHeading = (line: string): ChunkSection | null => {
   return null
 }
 
-export const linesFromText = (text: string, page: number | null = null): SourceLine[] =>
+const tooManyLines = (): Error =>
+  new Error(`Text has too many lines (line limit ${MAX_INGEST_LINES})`)
+
+/**
+ * Counts characters and newlines across every page without allocating, and throws
+ * before the caller splits, so an upload of short lines never becomes one object
+ * per newline.
+ */
+export const assertWithinIngestLimits = (pages: readonly string[]): void => {
+  let chars = 0
+  let lines = 0
+  for (const page of pages) {
+    chars += page.length
+    if (chars > MAX_INGEST_CHARS) {
+      throw new Error(`Text exceeds the ${MAX_INGEST_CHARS} character limit`)
+    }
+    lines += 1
+    if (lines > MAX_INGEST_LINES) throw tooManyLines()
+    for (let at = page.indexOf('\n'); at !== -1; at = page.indexOf('\n', at + 1)) {
+      lines += 1
+      if (lines > MAX_INGEST_LINES) throw tooManyLines()
+    }
+  }
+}
+
+const splitLines = (text: string, page: number | null): SourceLine[] =>
   text.replace(/\r\n/g, '\n').split('\n').map((line) => ({ text: line, page }))
 
-export const linesFromPages = (pages: string[]): SourceLine[] =>
-  pages.flatMap((pageText, index) => linesFromText(pageText, index + 1))
+export const linesFromText = (text: string, page: number | null = null): SourceLine[] => {
+  assertWithinIngestLimits([text])
+  return splitLines(text, page)
+}
+
+export const linesFromPages = (pages: string[]): SourceLine[] => {
+  assertWithinIngestLimits(pages)
+  return pages.flatMap((pageText, index) => splitLines(pageText, index + 1))
+}
 
 type SectionRun = {
   section: ChunkSection

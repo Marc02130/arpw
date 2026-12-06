@@ -8,6 +8,7 @@ import {
   chunkLines,
   labelIngestChunks,
   linesFromDocxXml,
+  linesFromPages,
   linesFromText,
   pagesFromExtractText,
   passageEmbedText,
@@ -52,8 +53,7 @@ const downloadObject = async (bucket: string, key: string): Promise<Uint8Array> 
 const parsePdfLines = async (fileData: Uint8Array): Promise<SourceLine[]> => {
   const { extractText } = await import('unpdf')
   const result = await extractText(fileData, { mergePages: false })
-  const pages = pagesFromExtractText(result.text)
-  return pages.flatMap((pageText, index) => linesFromText(pageText, index + 1))
+  return linesFromPages(pagesFromExtractText(result.text))
 }
 
 const parseDocxLines = (fileData: Uint8Array): SourceLine[] => {
@@ -182,6 +182,10 @@ serve(async (req: Request) => {
       )
     }
     const bytes = await downloadObject(bucket, key)
+    const downloadedError = validateIngestFile(request.fileName, bytes.byteLength)
+    if (downloadedError) {
+      return json({ success: false, error: downloadedError }, 400)
+    }
     const lines = await parseFileLines(bytes, request.fileName)
     const parsedText = lines.map((line) => line.text).join('\n').trim()
     if (!parsedText) {
@@ -198,7 +202,7 @@ serve(async (req: Request) => {
       user.id,
       request.documentType,
       request.fileName,
-      request.fileSize
+      bytes.byteLength
     )
     const { data: apiKey, error: keyError } = await supabase.rpc('read_grok_api_key', {
       for_user: user.id,
