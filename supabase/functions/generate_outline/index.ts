@@ -8,6 +8,7 @@ import {
 } from '../_shared/grokComplete.ts'
 import { grokQueryEmbed } from '../_shared/embedText.ts'
 import { loadEvidencePins, retrieveForSection } from '../_shared/retrievePassages.ts'
+import { assertPaperFieldsWithinLimits } from '../_shared/paperLimits.ts'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
@@ -108,6 +109,7 @@ serve(async (req: Request) => {
       complete: (prompt) => completeWithGrok(apiKey, prompt),
     })
 
+    assertPaperFieldsWithinLimits({ outline: result.outline })
     const { error: saveError } = await userClient
       .from('user_papers')
       .update({ outline: result.outline })

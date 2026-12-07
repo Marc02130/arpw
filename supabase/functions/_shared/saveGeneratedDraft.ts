@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { assertPaperFieldsWithinLimits } from './paperLimits.ts'
 
 export const PAPER_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -60,6 +61,7 @@ export const saveGeneratedDraft = async (
   }
 
   const patch = generatedDraftUpdateFields(input)
+  assertPaperFieldsWithinLimits(patch)
 
   const { data: updated, error: updateError } = await client
     .from('user_papers')

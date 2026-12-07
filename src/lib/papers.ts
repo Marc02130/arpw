@@ -1,6 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { CitationStyle, OutputFormat, PaperType, Status, type Paper } from '../types'
 import { uniqueFileIds } from '../../supabase/functions/_shared/saveGeneratedDraft'
+import {
+  assertPaperFieldsWithinLimits,
+  type PaperLimitedFields,
+} from '../../supabase/functions/_shared/paperLimits'
 
 export {
   generatedDraftUpdateFields,
@@ -129,11 +133,13 @@ export const createDraftPaper = async (
   userId: string,
   input: { title: string; paperType: PaperType }
 ): Promise<Paper> => {
+  const title = draftTitle(input.title)
+  assertPaperFieldsWithinLimits({ title })
   const { data, error } = await client
     .from('user_papers')
     .insert({
       user_id: userId,
-      title: draftTitle(input.title),
+      title,
       content: '',
       sections: DEFAULT_PAPER_SECTIONS,
       paper_type: input.paperType,
@@ -194,7 +200,7 @@ export const updatePaperConfig = async (
   paperId: string,
   patch: PaperConfigPatch
 ): Promise<void> => {
-  const body: Record<string, unknown> = {}
+  const body: PaperLimitedFields & Record<string, unknown> = {}
   if (patch.title !== undefined) body.title = draftTitle(patch.title)
   if (patch.sections !== undefined) body.sections = patch.sections
   if (patch.paper_type !== undefined) body.paper_type = patch.paper_type
@@ -203,6 +209,7 @@ export const updatePaperConfig = async (
   if (patch.research_prompt !== undefined) body.research_prompt = patch.research_prompt
   if (patch.outline !== undefined) body.outline = patch.outline
   if (Object.keys(body).length === 0) return
+  assertPaperFieldsWithinLimits(body)
   const { error } = await client.from('user_papers').update(body).eq('paper_id', paperId)
   if (error) {
     throw new Error(error.message)
@@ -248,20 +255,24 @@ export const createRegenerateDraft = async (
     .eq('title', source.title)
   if (listError) throw new Error(listError.message)
   const version = nextVersionForTitle((siblings ?? []).map((row: { version: number }) => row.version))
+  const copied = {
+    title: source.title,
+    sections: paperSectionsOrDefault(source.sections),
+    research_prompt: source.research_prompt ?? '',
+    outline: source.outline ?? '',
+  }
+  assertPaperFieldsWithinLimits(copied)
   const { data, error } = await client
     .from('user_papers')
     .insert({
+      ...copied,
       user_id: userId,
-      title: source.title,
       content: '',
-      sections: paperSectionsOrDefault(source.sections),
       paper_type: source.paper_type,
       citation_style: source.citation_style,
       output_format: source.output_format,
       version,
       status: Status.DRAFT,
-      research_prompt: source.research_prompt ?? '',
-      outline: source.outline ?? '',
     })
     .select('*')
     .single()
