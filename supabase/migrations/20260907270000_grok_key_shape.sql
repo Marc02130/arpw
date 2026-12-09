@@ -8,14 +8,22 @@ SET search_path = public, extensions, private
 AS $$
 DECLARE
   uid uuid := auth.uid();
-  trimmed text := btrim(api_key);
+  trimmed text;
   suffix text;
 BEGIN
   IF uid IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
   END IF;
+  -- btrim allocates per character, so bound the raw input before trimming.
+  IF octet_length(api_key) > 4096 THEN
+    RAISE EXCEPTION 'API key is too long (maximum 256 characters)';
+  END IF;
+  trimmed := btrim(api_key);
   IF trimmed IS NULL OR length(trimmed) < 10 THEN
     RAISE EXCEPTION 'API key appears to be too short';
+  END IF;
+  IF length(trimmed) > 256 THEN
+    RAISE EXCEPTION 'API key is too long (maximum 256 characters)';
   END IF;
   IF left(trimmed, 1) = '/'
      OR left(trimmed, 2) = './'
