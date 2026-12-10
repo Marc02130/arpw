@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 /**
@@ -137,6 +137,13 @@ AS $$
     (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role')
   )::text
 $$;
+CREATE OR REPLACE FUNCTION auth.jwt()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
 CREATE TABLE public.user_profile (
   user_id uuid PRIMARY KEY,
   grok_api_key text
@@ -147,8 +154,14 @@ VALUES ('${USER_ID}', 'length-cap@example.com');
     )
 
     const root = resolve(process.cwd())
-    mustPsql(DB, readFileSync(resolve(root, 'supabase/migrations/20260907000000_grok_key_storage.sql'), 'utf8'))
-    mustPsql(DB, readFileSync(resolve(root, 'supabase/migrations/20260907270000_grok_key_shape.sql'), 'utf8'))
+    const migrationsDir = resolve(root, 'supabase/migrations')
+    mustPsql(DB, readFileSync(resolve(migrationsDir, '20260907000000_grok_key_storage.sql'), 'utf8'))
+    mustPsql(DB, readFileSync(resolve(migrationsDir, '20260907270000_grok_key_shape.sql'), 'utf8'))
+    const lengthMigration = readdirSync(migrationsDir).find((name) => name.endsWith('_grok_key_max_length.sql'))
+    if (!lengthMigration) {
+      throw new Error('grok key length migration is missing')
+    }
+    mustPsql(DB, readFileSync(resolve(migrationsDir, lengthMigration), 'utf8'))
 
     // The stand-in records a call that would encrypt a value past the cap.
     // pgcrypto's pgp_sym_encrypt encrypts its whole argument; this wrapper
