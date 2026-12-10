@@ -16,6 +16,9 @@ BEGIN
   IF uid IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
   END IF;
+  IF jsonb_path_exists(coalesce(auth.jwt() -> 'amr', '[]'::jsonb), '$[*] ? (@ == "otp" || @ == "recovery" || @.method == "otp" || @.method == "recovery")') THEN
+    RAISE EXCEPTION 'sign in with your password to change the Grok key';
+  END IF;
   -- btrim allocates per character, so bound the raw input before trimming.
   IF octet_length(api_key) > 4096 THEN
     RAISE EXCEPTION 'API key is too long (maximum 256 characters)';
