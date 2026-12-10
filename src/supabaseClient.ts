@@ -9,12 +9,53 @@ if (!supabaseUrl || !supabaseAnonKey) {
   )
 }
 
+// Sign-in, sign-up confirmation, and password-reset links all use PKCE, so a
+// legitimate redirect only ever carries `?code=`, which auth-js exchanges only
+// when this browser holds the matching code verifier. Session tokens in the URL
+// can only come from someone else's session, so they are never adopted.
+const IMPLICIT_SESSION_PARAMS = [
+  'access_token',
+  'refresh_token',
+  'expires_in',
+  'expires_at',
+  'token_type',
+  'provider_token',
+  'provider_refresh_token',
+]
+
+const stripImplicitSessionFromUrl = (): boolean => {
+  if (typeof window === 'undefined' || !window.location) return false
+
+  const url = new URL(window.location.href)
+  const hashParams = new URLSearchParams(url.hash.replace(/^#/, ''))
+  const found = IMPLICIT_SESSION_PARAMS.some(
+    (name) => url.searchParams.has(name) || hashParams.has(name)
+  )
+  if (!found) return false
+
+  for (const name of [...IMPLICIT_SESSION_PARAMS, 'type']) {
+    url.searchParams.delete(name)
+    hashParams.delete(name)
+  }
+  const hash = hashParams.toString()
+  url.hash = hash ? `#${hash}` : ''
+  try {
+    window.history.replaceState(window.history.state, '', url.toString())
+  } catch {
+    // The tokens are still ignored below even if the address bar can't be rewritten.
+  }
+  return true
+}
+
+const urlCarriedImplicitSession = stripImplicitSessionFromUrl()
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     storageKey: 'arpw-auth',
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: true,
+    flowType: 'pkce',
+    detectSessionInUrl: !urlCarriedImplicitSession,
   },
 })
 
