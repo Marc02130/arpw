@@ -4,6 +4,11 @@ import { parseInterrogateFilter, type InterrogateFilter } from './retrievePassag
 
 export const INTERROGATION_TURNS_TABLE = 'interrogation_turns'
 
+/** Matches interrogation_turns_passages_size_check (octet_length(passages::text)). */
+export const MAX_STORED_PASSAGES_BYTES = 32 * 1024
+// jsonb::text adds a space after every ':' and ',' that JSON.stringify omits.
+const STORED_PASSAGES_BUDGET = MAX_STORED_PASSAGES_BYTES - 4 * 1024
+
 export type InterrogationRole = 'user' | 'assistant'
 
 export type InterrogationTurn = {
@@ -42,6 +47,31 @@ export const parseStoredPassages = (value: unknown): InterrogatePassage[] => {
     })
   }
   return out
+}
+
+const jsonByteLength = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).length
+
+const truncateCodePoints = (text: string, limit: number): string => {
+  const points = Array.from(text)
+  return points.length <= limit ? text : points.slice(0, limit).join('')
+}
+
+/**
+ * Shortens chunk_text (then drops trailing passages) so the saved note fits
+ * the database cap on passages. sid / vector_id are kept so [S#] links survive.
+ */
+export const fitPassagesForStorage = (passages: InterrogatePassage[]): InterrogatePassage[] => {
+  if (jsonByteLength(passages) <= STORED_PASSAGES_BUDGET) return passages
+  let limit = Math.max(0, ...passages.map((p) => Array.from(p.chunk_text).length))
+  let fitted = passages
+  while (limit > 0 && jsonByteLength(fitted) > STORED_PASSAGES_BUDGET) {
+    limit = Math.floor(limit * 0.9)
+    fitted = passages.map((p) => ({ ...p, chunk_text: truncateCodePoints(p.chunk_text, limit) }))
+  }
+  while (fitted.length > 0 && jsonByteLength(fitted) > STORED_PASSAGES_BUDGET) {
+    fitted = fitted.slice(0, -1)
+  }
+  return fitted
 }
 
 const mapRow = (row: Record<string, unknown>): InterrogationTurn => ({
@@ -103,6 +133,6 @@ export const saveInterrogationExchange = async (
     return mapRow(data as Record<string, unknown>)
   }
   const userTurn = await insertTurn('user', question, [])
-  const assistantTurn = await insertTurn('assistant', answer, input.passages)
+  const assistantTurn = await insertTurn('assistant', answer, fitPassagesForStorage(input.passages))
   return [userTurn, assistantTurn]
 }
