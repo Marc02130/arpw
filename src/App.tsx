@@ -26,7 +26,7 @@ function displayProfile(user: User, userProfile: UserProfile | null): UserProfil
 }
 
 function App() {
-  const { user, userProfile, loading, isRecovery, isEmailConfirmed } = useAuth()
+  const { user, userProfile, loading, isRecovery, isEmailConfirmed, isEmailLinkSession } = useAuth()
 
   if (loading) {
     return (
@@ -36,7 +36,7 @@ function App() {
     )
   }
 
-  const canUseApp = Boolean(user && isEmailConfirmed && !isRecovery)
+  const canUseApp = Boolean(user && isEmailConfirmed && !isRecovery && !isEmailLinkSession)
 
   return (
     <Router>
