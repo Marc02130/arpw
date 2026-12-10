@@ -1,6 +1,7 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export const MIN_PASSWORD_LENGTH = 6
 export const MIN_GROK_KEY_LENGTH = 10
+export const MAX_GROK_KEY_LENGTH = 256
 export const MIN_FULL_NAME_LENGTH = 2
 
 export const validateEmail = (email: string): string | undefined => {
@@ -78,6 +79,9 @@ export const validateGrokApiKeyInput = (apiKey: string): string | undefined => {
   }
   if (trimmed.length < MIN_GROK_KEY_LENGTH) {
     return 'API key appears to be too short'
+  }
+  if (trimmed.length > MAX_GROK_KEY_LENGTH) {
+    return `API key is too long (maximum ${MAX_GROK_KEY_LENGTH} characters)`
   }
   if (!trimmed.startsWith('xai-')) {
     return 'API key must start with xai-'
