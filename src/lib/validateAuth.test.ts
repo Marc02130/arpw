@@ -93,4 +93,18 @@ describe('validateGrokApiKeyInput', () => {
   it('should accept a key of 10 or more characters that starts with xai-', () => {
     expect(validateGrokApiKeyInput('xai-abcdefg')).toBeUndefined()
   })
+
+  it('should accept a trimmed key of a few hundred characters', () => {
+    const key = `xai-${'a'.repeat(196)}`
+    expect(key.trim().length).toBe(200)
+    expect(validateGrokApiKeyInput(key)).toBeUndefined()
+    expect(validateGrokApiKeyInput(`  ${key}  `)).toBeUndefined()
+  })
+
+  it('should reject a key longer than a few hundred characters', () => {
+    const oversized = `xai-${'a'.repeat(596)}`
+    expect(oversized.trim().length).toBe(600)
+    expect(validateGrokApiKeyInput(oversized)).toMatch(/long|maximum|exceed|too big|too large/i)
+    expect(validateGrokApiKeyInput(`  ${oversized}  `)).toMatch(/long|maximum|exceed|too big|too large/i)
+  })
 })
