@@ -6,6 +6,7 @@ import {
   stripUnknownCitations,
   type NumberedSource,
 } from './citations.ts'
+import { capPassageQuery } from './passageQuery.ts'
 import { parsePaperId } from './saveGeneratedDraft.ts'
 import {
   parseInterrogateFilter,
@@ -42,12 +43,9 @@ export const parseInterrogateRequest = (body: unknown): InterrogateRequest => {
   if (!paperId) {
     throw new Error('Start or continue a paper from the Dashboard first')
   }
-  const question = typeof rec.question === 'string' ? rec.question.trim() : ''
+  const question = typeof rec.question === 'string' ? capPassageQuery(rec.question, 'Question') : ''
   if (!question) {
     throw new Error('Enter a question')
-  }
-  if (question.length > 8000) {
-    throw new Error('Question is too long')
   }
   return {
     paperId,

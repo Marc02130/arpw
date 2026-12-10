@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { hashEmbedding } from '../upload_processor/ingest.ts'
 import { HASH_EMBEDDING_MODEL, type QueryEmbedFn } from './embedText.ts'
 import { filterPassagesForQuestion } from './chunkRoles.ts'
+import { capPassageQuery } from './passageQuery.ts'
 import {
   type RetrievalRole,
   buildRetrievalQuery,
@@ -284,6 +285,7 @@ export const retrieveForSection = async (
   researchPrompt: string,
   matchCountOrOpts: number | RetrieveOptions = DEFAULT_MATCH_COUNT
 ): Promise<RetrievedPassage[]> => {
+  const queryText = capPassageQuery(buildRetrievalQuery(paperType, section, researchPrompt))
   const opts = normalizeRetrieveOptions(matchCountOrOpts)
   const matchCount = opts.matchCount ?? DEFAULT_MATCH_COUNT
   const pins = opts.pins ?? (opts.paperId ? await loadEvidencePins(client, opts.paperId) : [])
@@ -293,7 +295,6 @@ export const retrieveForSection = async (
   const attempts = retrievalAttempts(template.preferredSourceRole)
   if (attempts.length === 0) return []
 
-  const queryText = buildRetrievalQuery(paperType, section, researchPrompt)
   const query = await embedQueryText(queryText, opts.embed)
   const withSection = (rows: RetrievedPassage[]): RetrievedPassage[] =>
     rows.map((row) => ({ ...row, paperSection: section }))
@@ -346,7 +347,7 @@ export const retrieveExamplePassages = async (
 ): Promise<RetrievedPassage[]> => {
   const template = getSectionTemplate(paperType, section)
   if (template.preferredSourceRole === 'none') return []
-  const queryText = buildRetrievalQuery(paperType, section, researchPrompt)
+  const queryText = capPassageQuery(buildRetrievalQuery(paperType, section, researchPrompt))
   const query = await embedQueryText(queryText, embed)
   const run = async (vector: number[], model: string) => {
     const { data, error } = await client.rpc('match_example_chunks', {
@@ -386,7 +387,7 @@ export const retrieveForQuestion = async (
   matchCount = DEFAULT_MATCH_COUNT,
   embed?: QueryEmbedFn
 ): Promise<RetrievedPassage[]> => {
-  const topic = question.trim()
+  const topic = capPassageQuery(question, 'Question')
   if (!topic) {
     throw new Error('Enter a question')
   }

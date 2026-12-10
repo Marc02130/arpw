@@ -13,6 +13,7 @@ import {
   getSectionTemplate,
   isKnownPaperType,
 } from './generationTemplates.ts'
+import { capPassageQuery } from './passageQuery.ts'
 import { formatStyleForPrompt, type RetrievedPassage } from './retrievePassages.ts'
 import {
   attributeSentences,
@@ -130,7 +131,8 @@ export const parseGenerateRequest = (body: unknown): GenerateRequest => {
     }
     if (!sections.includes(section)) sections.push(section)
   }
-  const researchPrompt = typeof rec.researchPrompt === 'string' ? rec.researchPrompt.trim() : ''
+  const researchPrompt =
+    typeof rec.researchPrompt === 'string' ? capPassageQuery(rec.researchPrompt, 'Research prompt') : ''
   if (!researchPrompt) {
     throw new Error('Enter a research prompt')
   }

@@ -4,6 +4,7 @@ import {
   stripUnknownCitations,
 } from './citations.ts'
 import { isKnownPaperType, PAPER_SECTIONS } from './generationTemplates.ts'
+import { capPassageQuery } from './passageQuery.ts'
 import { parsePaperId } from './saveGeneratedDraft.ts'
 import { buildOutlinePrompt, firstContentSection } from './outline.ts'
 import type { RetrievedPassage } from './retrievePassages.ts'
@@ -45,7 +46,8 @@ export const parseOutlineRequest = (body: unknown): OutlineRequest => {
     }
     if (!sections.includes(section)) sections.push(section)
   }
-  const researchPrompt = typeof rec.researchPrompt === 'string' ? rec.researchPrompt.trim() : ''
+  const researchPrompt =
+    typeof rec.researchPrompt === 'string' ? capPassageQuery(rec.researchPrompt, 'Research prompt') : ''
   if (!researchPrompt) {
     throw new Error('Enter a research prompt')
   }
