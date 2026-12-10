@@ -14,9 +14,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
  * that length is stored, one byte more is rejected with check_violation
  * (23514), and the failed statement leaves no row.
  *
- * Migrations applied: every file that mentions interrogation_turns, plus any
- * migration that is not in the baseline list below. Put the CHECK in the
- * interrogation_turns migration or in a new migration.
+ * Migrations applied: baseline files that mention interrogation_turns, plus a
+ * new migration that adds the passages cap. Other new migrations target tables
+ * this stub does not build.
  */
 const MAX_PASSAGES_JSON_BYTES = 32 * 1024
 
@@ -213,7 +213,10 @@ GRANT USAGE ON SCHEMA public TO authenticated;
     for (const name of files) {
       const full = path.join(migrationsDir, name)
       const sql = readFileSync(full, 'utf8')
-      if (!BASELINE_MIGRATIONS.has(name) || sql.includes('interrogation_turns')) {
+      const isPassagesCap =
+        name.includes('interrogation_passages') || sql.includes('interrogation_turns_passages')
+      const isTurnsBaseline = BASELINE_MIGRATIONS.has(name) && sql.includes('interrogation_turns')
+      if (isPassagesCap || isTurnsBaseline) {
         const applied = psqlFile(DB, full)
         if (applied.status !== 0) {
           throw new Error(`migration ${name} failed\n${applied.stderr}`)
