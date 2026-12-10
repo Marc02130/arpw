@@ -192,8 +192,14 @@ const migrationFiles = (): string[] => {
     '20260907150000_storage_object_rls.sql',
     '20261203010000_serialize_upload_caps.sql',
   ]
+  // Later migrations include unrelated table changes this storage stub cannot
+  // apply. Keep the ones that install or extend the storage object cap.
   const later = readdirSync(directory)
     .filter((name) => name > '20261203010000_serialize_upload_caps.sql' && name.endsWith('.sql'))
+    .filter((name) => {
+      const sql = readFileSync(join(directory, name), 'utf8')
+      return sql.includes('document_object_cap')
+    })
     .sort()
   return [...required, ...later].map((name) => join(directory, name))
 }
