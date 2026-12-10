@@ -9,7 +9,7 @@ export const EMBEDDING_DIMS = 384
 export const CHUNK_SIZE = 1000
 export const CHUNK_OVERLAP = 200
 export const MIN_CHUNK_CHARS = 50
-/** Matches the per-file passage cap enforced in 20261205010000_cap_passage_chunks.sql. */
+/** Matches the per-file passage cap enforced in 20261211020000_cap_passage_chunks.sql. */
 export const MAX_INGEST_CHUNKS = 20_000
 export const EMBEDDING_MODEL = 'hash-384'
 
