@@ -108,6 +108,10 @@ describe('passage search query cap', () => {
       LANGUAGE sql STABLE AS $$
         SELECT NULLIF(current_setting('request.jwt.claim.role', true), '')
       $$;
+      CREATE FUNCTION auth.jwt() RETURNS jsonb
+      LANGUAGE sql STABLE AS $$
+        SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+      $$;
       CREATE TABLE storage.buckets (
         id text PRIMARY KEY,
         name text,
