@@ -131,6 +131,16 @@ $$;
 GRANT USAGE ON SCHEMA auth TO anon, authenticated, service_role;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
 
+-- Supabase provides auth.jwt(); product migrations read the session claims from it.
+CREATE OR REPLACE FUNCTION auth.jwt()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+AS $$
+  SELECT coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb
+$$;
+GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
+
 CREATE SCHEMA IF NOT EXISTS storage AUTHORIZATION supabase_admin;
 GRANT USAGE ON SCHEMA storage TO postgres, anon, authenticated, service_role;
 CREATE TABLE storage.buckets (
