@@ -1,5 +1,6 @@
 import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
+import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { embedTexts, type EmbedPurpose } from '../_shared/embedText.ts'
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
@@ -44,7 +45,7 @@ serve(async (req: Request) => {
       data: { user },
       error: authError,
     } = await service.auth.getUser(token)
-    if (authError || !user) {
+    if (authError || !user || isEmailLinkSession(token)) {
       return json({ success: false, error: 'Invalid authentication' }, 401)
     }
 

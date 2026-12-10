@@ -1,5 +1,6 @@
 import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
+import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { generateOutlineDraft, parseOutlineRequest } from '../_shared/generateOutline.ts'
 import {
   GROK_MODEL,
@@ -50,7 +51,7 @@ serve(async (req: Request) => {
       data: { user },
       error: authError,
     } = await service.auth.getUser(token)
-    if (authError || !user) {
+    if (authError || !user || isEmailLinkSession(token)) {
       return json({ success: false, error: 'Invalid authentication' }, 401)
     }
 
