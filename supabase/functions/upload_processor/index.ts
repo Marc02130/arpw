@@ -1,5 +1,6 @@
 import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
+import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { unzipSync, strFromU8 } from 'fflate'
 import { embedTexts } from '../_shared/embedText.ts'
 import { hasUsableBibliographicRecord } from '../_shared/bibliographicCitation.ts'
@@ -148,11 +149,12 @@ serve(async (req: Request) => {
       return json({ success: false, error: 'Authorization header required' }, 401)
     }
 
+    const token = authHeader.replace(/^Bearer\s+/i, '')
     const {
       data: { user },
       error: authError,
-    } = await supabase.auth.getUser(authHeader.replace('Bearer ', ''))
-    if (authError || !user) {
+    } = await supabase.auth.getUser(token)
+    if (authError || !user || isEmailLinkSession(token)) {
       return json({ success: false, error: 'Invalid authentication' }, 401)
     }
 

@@ -3,6 +3,7 @@ import { User, Session } from '@supabase/supabase-js'
 import { supabase } from '../supabaseClient'
 import { GrokKeyStatus, UserProfile } from '../types'
 import { validateGrokApiKeyInput } from '../lib/validateAuth'
+import { isEmailLinkSession } from '../lib/sessionAuth'
 
 export type AuthResult = {
   success: boolean
@@ -40,7 +41,8 @@ const appOrigin = () => window.location.origin
 const isUnconfirmedError = (message: string) =>
   /email not confirmed|confirm your email|email_not_confirmed/i.test(message)
 
-type AuthContextValue = AuthState & AuthActions & { isEmailConfirmed: boolean }
+type AuthContextValue = AuthState &
+  AuthActions & { isEmailConfirmed: boolean; isEmailLinkSession: boolean }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
@@ -131,12 +133,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return
       }
 
-      const userProfile = session.user.email_confirmed_at
-        ? await ensureUserProfile(session.user)
-        : await fetchUserProfile(session.user.id)
-      const grokKey = session.user.email_confirmed_at
-        ? await fetchGrokKeyStatus()
-        : emptyGrokKey
+      const canReadAccount = !isEmailLinkSession(session.access_token)
+      const userProfile = !canReadAccount
+        ? null
+        : session.user.email_confirmed_at
+          ? await ensureUserProfile(session.user)
+          : await fetchUserProfile(session.user.id)
+      const grokKey =
+        canReadAccount && session.user.email_confirmed_at ? await fetchGrokKeyStatus() : emptyGrokKey
 
       if (mounted) {
         setState((prev) => ({
@@ -433,11 +437,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     try {
       setState((prev) => ({ ...prev, error: null }))
 
-      const { error } = await supabase.auth.updateUser({ password })
+      const { data, error } = await supabase.auth.updateUser({ password })
 
       if (error) {
         setState((prev) => ({ ...prev, loading: false, error: error.message }))
         return { success: false, error: error.message }
+      }
+
+      // The reset link's session is refused by the data API; replace it with a password session.
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: data.user?.email ?? '',
+        password,
+      })
+      if (signInError) {
+        await supabase.auth.signOut()
+        const message = 'Password updated. Sign in with your new password.'
+        setState((prev) => ({ ...prev, loading: false, error: message, isRecovery: false }))
+        return { success: false, error: message }
       }
 
       setState((prev) => ({ ...prev, loading: false, error: null, isRecovery: false }))
@@ -482,6 +498,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const value: AuthContextValue = {
     ...state,
     isEmailConfirmed: Boolean(state.user?.email_confirmed_at),
+    isEmailLinkSession: Boolean(state.session && isEmailLinkSession(state.session.access_token)),
     signUp,
     signIn,
     signOut,
