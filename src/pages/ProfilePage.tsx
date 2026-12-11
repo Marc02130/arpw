@@ -56,7 +56,11 @@ const ProfilePage: React.FC = () => {
         return
       }
 
-      const updateData: any = {
+      const updateData: {
+        full_name: string
+        updated_at: string
+        grok_api_key?: string
+      } = {
         full_name: form.full_name,
         updated_at: new Date().toISOString(),
       }

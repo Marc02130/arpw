@@ -31,7 +31,7 @@ const LoginPage: React.FC = () => {
       if (error) {
         setError(error.message)
       }
-    } catch (error) {
+    } catch {
       setError('An unexpected error occurred')
     } finally {
       setLoading(false)
@@ -65,7 +65,7 @@ const LoginPage: React.FC = () => {
       } else {
         setError('Check your email for the confirmation link!')
       }
-    } catch (error) {
+    } catch {
       setError('An unexpected error occurred')
     } finally {
       setLoading(false)

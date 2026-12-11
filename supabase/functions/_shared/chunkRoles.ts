@@ -48,10 +48,10 @@ const HTTP = /https?:\/\//gi
 const PUBMED = /\[pubmed:|\bpmid:\s*\d+/i
 const JOURNAL_CITE = /\b(j |mol |curr |aging |neurosci |alzheimer).{0,40}\d{4}[;:]/gi
 const NUMBERED_REF_HEAD =
-  /^\d+\s*\.?\s+[A-Z][A-Za-z\-]+.+(?:\d{4}|alzheimer|microbiome|gut)/i
+  /^\d+\s*\.?\s+[A-Z][A-Za-z-]+.+(?:\d{4}|alzheimer|microbiome|gut)/i
 const FIGURE_CAPTION =
   /\bfigure\s+\d+\b.*\b(illustrates|shows|flowchart|flow chart)\b/is
-const ZWSP = /[\u200b\u200c\u200d\ufeff]/g
+const ZWSP = /(?:\u200b|\u200c|\u200d|\ufeff)/g
 
 const JUNK_PHRASES = [
   'substantial contributions to the conception',
@@ -156,7 +156,7 @@ export const classifyChunk = (text: string, heading = ''): ChunkRole => {
 export const isJunkChunk = (text: string, heading = ''): boolean => {
   const piece = (text || '').trim()
   if (piece.length < 8) return true
-  if (/^[\d\s.\-]+$/.test(piece)) return true
+  if (/^[\d\s.-]+$/.test(piece)) return true
   const low = norm(`${heading}\n${piece}`)
   if (JUNK_PHRASES.some((phrase) => low.includes(phrase))) return true
   if (FIGURE_CAPTION.test(piece)) return true

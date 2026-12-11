@@ -1,4 +1,3 @@
-import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
 import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { embedTexts, type EmbedPurpose } from '../_shared/embedText.ts'
@@ -20,7 +19,7 @@ const json = (body: unknown, status = 200) =>
 
 const parsePurpose = (value: unknown): EmbedPurpose => (value === 'passage' ? 'passage' : 'query')
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   try {
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 200, headers: cors })

@@ -6,7 +6,12 @@ import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { describe, expect, it } from 'vitest'
 
-const execFileAsync = promisify(execFile)
+// Node writes `input` to the child's stdin. @types/node omits that field on execFile.
+const execFileAsync = promisify(execFile) as (
+  file: string,
+  args: readonly string[],
+  options: { encoding: BufferEncoding; input?: string; timeout?: number }
+) => Promise<{ stdout: string; stderr: string }>
 
 // upload_processor slices each passage to 1000 characters (CHUNK_SIZE).
 // A few thousand is the ceiling that still matches that ingest size.
@@ -24,7 +29,7 @@ type DocumentType = 'reference' | 'example'
 
 type PsqlResult = { code: number; stdout: string; stderr: string }
 
-const useLocalPsql = (): boolean => {
+const psqlPrefersLocal = (): boolean => {
   if (process.env.CAP_RACE_PSQL === 'local') return true
   if (process.env.CAP_RACE_PSQL === 'docker') return false
   try {
@@ -39,7 +44,7 @@ const useLocalPsql = (): boolean => {
   }
 }
 
-const local = useLocalPsql()
+const local = psqlPrefersLocal()
 
 const psql = async (sql: string): Promise<PsqlResult> => {
   const database = process.env.PGDATABASE ?? 'postgres'
