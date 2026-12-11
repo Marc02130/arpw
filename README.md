@@ -31,7 +31,7 @@ You will start the local stack, create an account, confirm the email in the loca
 ### What you'll need
 
 - Docker Desktop running
-- Node.js (this repo is Vite 5 + React 18)
+- Node.js 24 or newer. `.nvmrc` is 26, the current LTS. This repo is Vite 8 and React 19.
 - Supabase CLI installed as a binary (`which supabase`). Homebrew 2.39.x is what this project was last started with. Do not use `npx supabase`.
 
 ### Step 1: Install and start the database
@@ -96,14 +96,14 @@ That is `vitest run` with `vite.config.ts`: `src/**/*.test.ts`, excluding `*.int
 
 ### Step 2: Read the result
 
-The suite currently discovers 33 files and 183 tests. On 2026-09-19, this checkout reported one existing fixture failure:
+The suite currently discovers 41 files and 227 tests. On 2026-12-11, with Node.js 26, this checkout reported:
 
 ```
-Test Files  1 failed | 32 passed (33)
-     Tests  1 failed | 182 passed (183)
+Test Files  41 passed (41)
+     Tests  227 passed (227)
 ```
 
-The failure is `nfr7Fixture.test.ts` → “should extract the probe token from the fixture PDF” (`bad XRef entry` from `pdf-parse`). The other four fixture checks pass. Do not report the unit suite as green until the synthetic PDF is accepted by the parser. If another file under `src/lib/` fails, fix that helper before touching the live API.
+`nfr7Fixture.test.ts` extracts the probe token from the synthetic PDF with `pdf-parse`. If a file under `src/lib/` fails, fix that helper before touching the live API.
 
 ### Step 3 (optional): Run integration against local Auth
 
@@ -373,7 +373,7 @@ You will run the unit suite, then (if local Supabase is up) the Auth/REST/RLS in
 
 ### Verification
 
-- Unit inventory: 33 files / 183 tests. Current baseline: 32 files and 182 tests pass; `nfr7Fixture.test.ts` has one `pdf-parse` `bad XRef entry` failure.
+- Unit inventory: 41 files / 227 tests, all passing on Node.js 26. `nfr7Fixture.test.ts` includes the `pdf-parse` extraction of the fixture probe.
 - Integration: live Auth/REST/RLS/Storage/ingest/pins/retrieval against local API. Storage object isolation and fixture-PDF ingest skip if Storage or `upload_processor` is down. Generate/interrogate missing-key cases skip if those functions are down. Retrieval includes the academic evidence-vs-bibliography filter when `chunk_role` is migrated.
 - `npm test` must not execute `src/integration/*.integration.test.ts` (excluded in `vite.config.ts`).
 - Neither suite calls xAI. Missing-Grok-key paths are covered; a live completion is not. Live Grok dogfood is the [literature-review UAT](UAT/README.md).

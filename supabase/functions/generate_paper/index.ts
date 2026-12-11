@@ -1,4 +1,3 @@
-import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
 import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { generatePaperDraft, parseGenerateRequest } from '../_shared/generatePaper.ts'
@@ -41,7 +40,7 @@ const json = (body: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json', ...cors },
   })
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   try {
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 200, headers: cors })
@@ -166,7 +165,9 @@ serve(async (req: Request) => {
               citation_text = await lookupCitationText(front, parsed.citationStyle ?? 'APA', fetch)
             }
             const patch: Record<string, unknown> = {}
-            if (hasUsableBibliographicRecord(bibliographic)) patch.bibliographic = bibliographic
+            if (bibliographic && hasUsableBibliographicRecord(bibliographic)) {
+              patch.bibliographic = bibliographic
+            }
             if (citation_text) patch.citation_text = citation_text
             if (Object.keys(patch).length > 0) {
               await userClient.from('references').update(patch).eq('file_id', row.file_id)

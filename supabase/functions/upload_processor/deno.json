@@ -1,13 +1,14 @@
 {
   "lock": false,
   "imports": {
-    "std/": "https://deno.land/std@0.168.0/",
-    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2",
-    "fflate": "https://esm.sh/fflate@0.8.2",
-    "unpdf": "https://esm.sh/unpdf@1.4.0"
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.120.0",
+    "fflate": "https://esm.sh/fflate@0.8.4",
+    "unpdf": "https://esm.sh/unpdf@3.0.0"
   },
   "compilerOptions": {
-    "lib": ["deno.window"],
+    "lib": [
+      "deno.window"
+    ],
     "strict": true
   }
 }
