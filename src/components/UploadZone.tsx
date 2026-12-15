@@ -37,7 +37,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({
   const tableName = store.table
   const bucketName = store.bucket
 
-  const countExisting = async (userId: string): Promise<number> => {
+  const countExisting = useCallback(async (userId: string): Promise<number> => {
     const { count, error } = await supabase
       .from(tableName)
       .select('*', { count: 'exact', head: true })
@@ -49,9 +49,9 @@ const UploadZone: React.FC<UploadZoneProps> = ({
     const total = count ?? 0
     setExistingCount(total)
     return total
-  }
+  }, [tableName])
 
-  const uploadFile = async (file: File): Promise<void> => {
+  const uploadFile = useCallback(async (file: File): Promise<void> => {
     const fileId = crypto.randomUUID()
     setUploadProgress((prev) => [...prev, startUploadProgress(fileId, file.name)])
 
@@ -125,7 +125,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({
       
       onUploadError(errorMessage)
     }
-  }
+  }, [bucketName, documentType, onUploadError, sourceRole, tableName])
 
   const handleFiles = useCallback(async (files: FileList) => {
     const fileArray = Array.from(files)
@@ -179,7 +179,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({
     } finally {
       setIsUploading(false)
     }
-  }, [maxFiles, onUploadComplete, onUploadError, documentType])
+  }, [countExisting, maxFiles, onUploadComplete, onUploadError, uploadFile])
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -228,7 +228,7 @@ const UploadZone: React.FC<UploadZoneProps> = ({
         setExistingCount(null)
       }
     })()
-  }, [documentType])
+  }, [countExisting])
 
   const clearProgress = useCallback(() => {
     setUploadProgress([])

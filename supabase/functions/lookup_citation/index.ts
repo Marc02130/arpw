@@ -1,4 +1,3 @@
-import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
 import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { extractDoi, extractPmid } from '../_shared/bibliographicCitation.ts'
@@ -23,7 +22,7 @@ const json = (body: unknown, status = 200) =>
     headers: { 'Content-Type': 'application/json', ...cors },
   })
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   try {
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 200, headers: cors })

@@ -118,7 +118,7 @@ Draft markdown is shown on the Prompt tab and stored on `user_papers`. Interroga
 | NFR-4 | DONE | Live `ingest.integration.test.ts`: fixture PDF → `upload_processor` → visible `hash-384` chunks containing `nfr7probe` in under `INGEST_VISIBLE_CHUNKS_MS` (120s). Skips if Storage or Edge is down |
 | NFR-5 | DONE | `completeWithGrok` aborts after `GROK_SECTION_TIMEOUT_MS` (120s). Unit: hanging fetch times out; one-section draft after retrieval is under the budget. Live Grok E2E is still not in either suite |
 | NFR-6 | DONE | Labeled login fields + submit; upload zone `role=button`, Enter/Space, focus ring; generate prompt/selects labeled; Query sources / Generate Paper native buttons; skip-to-main |
-| NFR-7 | PARTIAL | Live fixture ingest/retrieval covers `nfr7probe`, and `stripUnknownCitations` / generate drop unknown `[S#]`; 4/5 fixture unit checks pass, but `pdf-parse` rejects the synthetic PDF with `bad XRef entry`. Live Grok completion is not required for refuse-unknown-id |
+| NFR-7 | DONE | Fixture unit checks pass, including `pdf-parse` extraction of `nfr7probe`. Live fixture ingest/retrieval covers the probe when Storage and Edge are up, and `stripUnknownCitations` / generate drop unknown `[S#]`. Live Grok completion is not in either suite. |
 
 ### 4. Code vs old documentation
 

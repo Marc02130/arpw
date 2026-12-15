@@ -53,6 +53,8 @@ const DocumentList: React.FC<DocumentListProps> = ({
   const showRole = documentType === DocumentType.REFERENCE
 
   const fetchDocuments = useCallback(async () => {
+    // Parent bumps refreshKey to reload. The query itself does not read it.
+    void refreshKey
     try {
       setLoading(true)
       setError(null)

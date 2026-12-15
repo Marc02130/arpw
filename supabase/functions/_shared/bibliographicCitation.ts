@@ -52,9 +52,9 @@ export const repairPdfDiacritics = (text: string): string =>
     .replace(/doi:\s*\n\s*/gi, 'doi: ')
     // `(?<!\s)` starts each attempt only at the head of a whitespace run; without it a
     // long run with no accent after it is rescanned from every position (quadratic).
-    .replace(/(?<!\s)\s*[\u00B4\u0301´]([nsczoaelNSCZOAEL])/g, (_, letter: string) => ACUTE[letter] ?? letter)
-    .replace(/(?<!\s)\s*[\u02DB\u0328]([aeAE])/g, (_, letter: string) => OGONEK[letter] ?? letter)
-    .replace(/(?<!\s)\s*[\u02D9\u0307]([zZ])/g, (_, letter: string) => (letter === 'z' ? 'ż' : 'Ż'))
+    .replace(/(?<!\s)\s*(?:\u00B4|\u0301)([nsczoaelNSCZOAEL])/g, (_, letter: string) => ACUTE[letter] ?? letter)
+    .replace(/(?<!\s)\s*(?:\u02DB|\u0328)([aeAE])/g, (_, letter: string) => OGONEK[letter] ?? letter)
+    .replace(/(?<!\s)\s*(?:\u02D9|\u0307)([zZ])/g, (_, letter: string) => (letter === 'z' ? 'ż' : 'Ż'))
     .normalize('NFC')
 
 export const extractDoi = (text: string): string | null => {

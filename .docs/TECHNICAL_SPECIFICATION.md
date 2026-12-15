@@ -10,9 +10,9 @@ Technical specification for ARPW. It describes the **as-built** system as of 202
 
 | Layer | Choice | Notes |
 |---|---|---|
-| UI | React 18 + TypeScript + Vite 5 | `package.json`; Vite on port 5173 (`vite.config.ts`) |
-| CSS | Tailwind 3 | `src/index.css`, `tailwind.config.js` |
-| Routing | react-router-dom 6 | `src/App.tsx` |
+| UI | React 19 + TypeScript + Vite 8 | `package.json`; Node.js 24 or newer (`.nvmrc` is 26); Vite on port 5173 (`vite.config.ts`) |
+| CSS | Tailwind 4 | `src/index.css`, `tailwind.config.js` |
+| Routing | react-router-dom 7 | `src/App.tsx` |
 | Auth / DB / Storage | Supabase (local CLI or hosted) | `@supabase/supabase-js` |
 | Vectors | Postgres `vector` extension, 384 dims | `supabase/migrations/20260906133100_init.sql` |
 | Ingest (as-built) | Deno Edge Function `upload_processor` | TXT/DOCX/PDF parse, IMRaD chunk, academic `chunk_role`; embedding model is described below. Live E2E needs Storage |

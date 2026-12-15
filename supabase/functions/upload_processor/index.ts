@@ -1,4 +1,3 @@
-import { serve } from 'std/http/server.ts'
 import { createClient } from '@supabase/supabase-js'
 import { isEmailLinkSession } from '../_shared/sessionAuth.ts'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -136,7 +135,7 @@ const storeVectors = async (
   return { stored: rows.length, embeddingModel: embedded.model }
 }
 
-serve(async (req: Request) => {
+Deno.serve(async (req: Request) => {
   try {
     if (req.method === 'OPTIONS') {
       return new Response(null, { status: 200, headers: cors })

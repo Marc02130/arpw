@@ -8,7 +8,7 @@ import {
 } from '../../supabase/functions/upload_processor/ingest'
 
 /**
- * ZIP reader for the method-8 path in fflate 0.8.2 unzipSync
+ * ZIP reader for the method-8 path in fflate 0.8.4 unzipSync
  * (esm/index.mjs unzipSync, zh, slzh). upload_processor calls that
  * unzipSync and then strFromU8, which uses TextDecoder for UTF-8.
  */

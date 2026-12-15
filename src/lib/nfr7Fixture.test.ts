@@ -1,4 +1,4 @@
-import { createRequire } from 'node:module'
+import { PDFParse } from 'pdf-parse'
 import { describe, expect, it } from 'vitest'
 import {
   EMBEDDING_DIMS,
@@ -8,9 +8,6 @@ import {
   validateIngestFile,
 } from '../../supabase/functions/upload_processor/ingest'
 import { NFR7_BIBLIOGRAPHY, NFR7_PROBE, NFR7_TEXT, fixturePdfBytes } from './nfr7Fixture'
-
-const require = createRequire(import.meta.url)
-const pdfParse = require('pdf-parse') as (buf: Buffer) => Promise<{ text: string }>
 
 describe('NFR-7 fixture ingest (unit)', () => {
   it('should be a non-empty pdf under 10MB', () => {
@@ -27,8 +24,13 @@ describe('NFR-7 fixture ingest (unit)', () => {
   })
 
   it('should extract the probe token from the fixture PDF', async () => {
-    const parsed = await pdfParse(Buffer.from(fixturePdfBytes()))
-    expect(parsed.text.toLowerCase()).toContain(NFR7_PROBE)
+    const parser = new PDFParse({ data: Buffer.from(fixturePdfBytes()) })
+    try {
+      const parsed = await parser.getText()
+      expect(parsed.text.toLowerCase()).toContain(NFR7_PROBE)
+    } finally {
+      await parser.destroy()
+    }
   })
 
   it('should chunk the fixture text onto a hash-384 vector that keeps the probe', () => {
