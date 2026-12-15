@@ -53,6 +53,7 @@ const MIGRATIONS = [
   '20260910010000_paper_outline.sql',
   '20261210010000_refuse_email_link_sessions.sql',
   '20261212010000_interrogation_passages_cap.sql',
+  '20261216010000_cap_interrogation_notes.sql',
 ]
 
 type SqlResult = { status: number; stdout: string; stderr: string }
