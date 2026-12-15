@@ -1,0 +1,11 @@
+{
+  "lock": false,
+  "imports": {
+    "std/http/server.ts": "./docx_decompression_limit_stubs/http_server.ts",
+    "@supabase/supabase-js": "./docx_decompression_limit_stubs/supabase_client.ts",
+    "fflate": "./docx_decompression_limit_stubs/fflate.ts",
+    "../_shared/embedText.ts": "./docx_decompression_limit_stubs/embed_text.ts",
+    "../_shared/bibliographicCitation.ts": "./docx_decompression_limit_stubs/bibliographic_citation.ts",
+    "../_shared/bibliographicLookup.ts": "./docx_decompression_limit_stubs/bibliographic_lookup.ts"
+  }
+}
