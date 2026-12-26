@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "std/http/server.ts": "./pdf_ingest_budget_server_stub.ts",
+    "@supabase/supabase-js": "./pdf_ingest_budget_supabase_stub.ts",
+    "unpdf": "./pdf_ingest_budget_unpdf_wrapper.ts",
+    "fflate": "./pdf_ingest_budget_fflate_wrapper.ts"
+  }
+}
