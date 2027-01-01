@@ -1,6 +1,6 @@
 # Supabase Edge Functions
 
-Local Deno functions for ingest, retrieve, generate, outline, interrogate, and citation lookup. Stay on the Homebrew CLI (`which supabase` is a binary, not `npx`). Do not deploy these to hosted project `uqcjcnnpqukxpwumugsp` from this playbook.
+Local Deno functions for ingest, retrieve, generate, outline, interrogate, and citation lookup. Stay on the installed CLI 3.8.0 (`which supabase` is a binary, not `npx`). Do not deploy these to hosted project `uqcjcnnpqukxpwumugsp` from this playbook.
 
 ## Serve (local)
 

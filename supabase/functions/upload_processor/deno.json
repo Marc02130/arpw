@@ -1,9 +1,9 @@
 {
   "lock": false,
   "imports": {
-    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.120.0",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.121.0",
     "fflate": "https://esm.sh/fflate@0.8.4",
-    "unpdf": "https://esm.sh/unpdf@3.0.0"
+    "unpdf": "https://esm.sh/unpdf@3.1.1"
   },
   "compilerOptions": {
     "lib": [

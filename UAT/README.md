@@ -72,7 +72,7 @@ You will start the local stack, put a real xAI key in a gitignored fixture, and 
 ### What you'll need
 
 - Docker Desktop running
-- Homebrew Supabase CLI (`which supabase` is a binary, not `npx`)
+- Supabase CLI 3.8.0 (`which supabase` is a binary, not `npx`)
 - Node.js, `npm install` already done
 - Vite on [http://127.0.0.1:5173](http://127.0.0.1:5173)
 - The 20 PDFs in `UAT/papers/`
@@ -104,7 +104,7 @@ A dated report under `UAT/reports/` (gitignored), screenshots on failure, and `U
 Local stack, not the hosted project.
 
 ```bash
-which supabase   # Homebrew CLI, not npx
+which supabase   # installed CLI binary, not npx
 docker info
 supabase status  # API :54321, Studio :54323, Mailpit :54324
 ```
