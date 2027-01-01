@@ -32,7 +32,7 @@ You will start the local stack, create an account, confirm the email in the loca
 
 - Docker Desktop running
 - Node.js 24 or newer. `.nvmrc` is 26, the current LTS. This repo is Vite 8 and React 19.
-- Supabase CLI installed as a binary (`which supabase`). Homebrew 2.39.x is what this project was last started with. Do not use `npx supabase`.
+- Supabase CLI installed as a binary (`which supabase`). CLI 3.8.0 is what this project was last started with. `supabase/config.toml` uses `[local_smtp]` (CLI 3 rejects `[inbucket]`). Do not use `npx supabase`.
 
 ### Step 1: Install and start the database
 
@@ -44,7 +44,7 @@ supabase start
 
 `supabase start` prints `API URL` (`http://127.0.0.1:54321`), `anon key`, Studio (`:54323`), and Inbucket/Mailpit (`:54324`). Put the printed URL and anon key in `.env` as `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. `.env.example` already has the local demo values; they only work against this local stack.
 
-You should see healthy containers and the keys. If Storage comes up unhealthy, you likely used `npx supabase` (newer images). Stop, use `/opt/homebrew/bin/supabase start` (or your installed CLI), and if the volume is mixed, wipe the local `supabase_*_arpw` Docker volumes and start again.
+You should see healthy containers and the keys. If Storage comes up unhealthy, you likely mixed CLI versions (`npx` vs the installed binary). Stop, use the installed `supabase start`, and if the volume is mixed, wipe the local `supabase_*_arpw` Docker volumes and start again.
 
 ### Step 2: Run the app
 
@@ -652,7 +652,7 @@ RLS (row-level security: Postgres only returns that user's rows), email confirma
 
 Confirmations are on (`enable_confirmations = true`). A real user confirms via Mailpit. Tests cannot click the mailbox, so `createConfirmedUser` signs up, then `auth.admin.updateUserById({ email_confirm: true })` with the service role, then signs in. That is the same gate as the app, without a human inbox.
 
-Storage is a third system. `supabase_storage_arpw` is often `Exited` if image tags mixed (`npx` vs Homebrew CLI). An ingest E2E that skipped Storage or stubbed the object would report green while the dashboard still shows `name resolution failed`. Those tests wait until Storage stays up.
+Storage is a third system. `supabase_storage_arpw` is often `Exited` if image tags mixed (`npx` vs the installed CLI). An ingest E2E that skipped Storage or stubbed the object would report green while the dashboard still shows `name resolution failed`. Those tests wait until Storage stays up.
 
 **Trade-off:** integration needs Docker and writes throwaway `it-*@example.com` users (deleted in `finally`). The 500-file cap test inserts 499 rows as admin, then the 500th and 501st as the user.
 

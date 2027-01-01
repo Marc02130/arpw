@@ -165,7 +165,7 @@ The dependency remains: retrieval and its allow-list must precede export checks.
 
 ### 8. Local running snapshot (not a PRD gap)
 
-Works today if Docker + `supabase start` (Homebrew CLI, not `npx`) + `.env` + Vite `:5173`:
+Works today if Docker + `supabase start` (CLI 3.8.0 binary, not `npx`) + `.env` + Vite `:5173`:
 
 - Sign up (any email); confirm via Mailpit/Inbucket at `:54324`; then the dashboard opens
 - Password reset via the same inbox
